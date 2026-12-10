@@ -37,7 +37,7 @@ hydra -l weakuser -P passwords.txt -t 4 -V ssh://172.19.201.3
 The weak account fell on the 4th guess in about 5 seconds — even though the password met a 12-character, 3-class complexity policy, it was still predictable. The same attack against the strong account ran through the whole list and found nothing.
 
 ![Weak account cracked](screenshots/03-hydra-weak-cracked.png)
-![Strong account held](screenshots/04-hydra-strong-held.png)
+![Strong account held](screenshots/04-hydra-strong-failed.png)
 
 ---
 
@@ -71,8 +71,8 @@ bantime  = 1h
 
 This is where I found the key lesson. fail2ban is **reactive** — it only bans after the threshold plus a short detection delay. Because my weak password sat at guess #4, it got cracked *before* the ban engaged. Kali was banned a moment later (added to the nftables block set), but the account was already compromised on that run. Once banned, a fresh connection from Kali was refused where it had just given a password prompt.
 
-![fail2ban reactive limit](screenshots/07-fail2ban-reactive-limit.png)
-![Attacker locked out](screenshots/08-attacker-locked-out.png)
+![fail2ban reactive limit](screenshots/07-fail2ban-banned.png)
+![Attacker locked out](screenshots/08-ssh-refused.png)
 
 fail2ban slows an attacker and stops sustained attacks, but it could not save a weak password that fell in the first few guesses. The real fix is to remove the password-guessing vector completely, which is what I did next.
 
